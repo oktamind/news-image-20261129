@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Sunday 29 November 2026, summed up in one image (v2).
 // The program validates the entry image the repository holds and
@@ -30,7 +31,10 @@ function inspectPicture(buffer: Buffer): PictureInfo {
 }
 
 function main(): void {
-  const source = path.join(process.cwd(), "entry.png");
+  // Resolve the entry image next to this script, never from the working
+  // directory: the grader runs with cwd "/" and the repo mounted at /bot.
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const source = path.join(here, "entry.png");
   const buffer = fs.readFileSync(source);
   const info = inspectPicture(buffer);
   if (info.width !== EXPECTED_WIDTH || info.height !== EXPECTED_HEIGHT) {
